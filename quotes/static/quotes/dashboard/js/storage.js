@@ -1,7 +1,6 @@
 /* ============== Persistence helpers ============== */
 const KEYS = {
-  task: 'fd_task_title',
-  taskTime: 'fd_task_time',
+  task: 'fd_task_session',
   done: 'fd_done_items',
   todo: 'fd_todo_items',
 };

@@ -1,0 +1,39 @@
+/* ---------- Current task card (name -> duration -> countdown) ---------- */
+.timer-card.task-countdown-card{ --accent:var(--violet); }
+.task-countdown-card [hidden]{ display:none !important; }
+.task-step{
+  flex:1; min-height:0; overflow-y:auto;
+  display:flex; flex-direction:column; align-items:center;
+  gap:clamp(8px,1.8vh,16px); padding:2px;
+}
+/* auto margins centre the content but still let it scroll when the card is short */
+.task-step > :first-child{ margin-top:auto; }
+.task-step > :last-child{ margin-bottom:auto; }
+.task-step::-webkit-scrollbar{width:5px}
+.task-step::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:3px}
+.task-prompt{
+  font-family:var(--sans); font-weight:600; font-size:17px; color:var(--text); text-align:center;
+}
+.task-name{
+  font-family:var(--sans); font-weight:600; font-size:20px; color:var(--text);
+  text-align:center; max-width:100%; overflow-wrap:anywhere;
+}
+.task-input{
+  width:min(100%,340px); padding:10px 12px; border-radius:8px;
+  background:rgba(255,255,255,.04); border:1px solid var(--line-strong);
+  color:var(--text); font-family:var(--sans); font-size:15px; outline:none;
+}
+.task-input::placeholder{ color:var(--text-dim); }
+.task-input:focus{ border-color:var(--accent); box-shadow:0 0 0 2px var(--violet-dim); }
+.task-input.minutes{ width:130px; color-scheme:dark; }
+.task-options{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.task-options .ctrl-btn{ font-size:13px; padding:10px 16px; color:var(--text); }
+.task-options .ctrl-btn.selected{ border-color:var(--accent); background:var(--violet-dim); }
+.task-custom{ display:flex; justify-content:center; gap:8px; }
+.task-window{
+  font-family:var(--mono); font-size:12.5px; line-height:1.5; color:var(--green); text-align:center;
+}
+.task-countdown-card .digits{ cursor:default; }
+.task-countdown-card .digits:hover{ background:none; }
+.task-countdown-card .progress-track{ flex:none; }
+.task-countdown-card .ctrl-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }

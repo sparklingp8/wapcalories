@@ -46,15 +46,22 @@ function renderDoneList(){
 }
 renderDoneList();
 
+// used by the + button and by the current task card
+function addDoneItem(txt, hours){
+  const cur = getDoneItems();
+  cur.push({ txt, hours });
+  setDoneItems(cur);
+  // if the list is open for editing, add it there too so saving the edit doesn't drop it
+  if(doneRaw.style.display !== 'none') doneRaw.value += (doneRaw.value.trim() ? '\n' : '') + txt + ', ' + hours;
+  renderDoneList();
+}
+
 document.getElementById('doneAddBtn').addEventListener('click', ()=>{
   const txt = prompt('Completed task:');
   if(!txt || !txt.trim()) return;
   const hoursRaw = prompt('Hours spent on this task:', '1');
   const hours = parseFloat(hoursRaw);
-  const cur = getDoneItems();
-  cur.push({ txt: txt.trim(), hours: isNaN(hours) ? 0 : hours });
-  setDoneItems(cur);
-  renderDoneList();
+  addDoneItem(txt.trim(), isNaN(hours) ? 0 : hours);
 });
 
 const doneRaw = document.getElementById('doneRaw');

@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="{% static 'quotes/dashboard/css/cards.css' %}">
 <link rel="stylesheet" href="{% static 'quotes/dashboard/css/clock.css' %}">
 <link rel="stylesheet" href="{% static 'quotes/dashboard/css/timers.css' %}">
+<link rel="stylesheet" href="{% static 'quotes/dashboard/css/task-card.css' %}">
 <link rel="stylesheet" href="{% static 'quotes/dashboard/css/todo-list.css' %}">
 <link rel="stylesheet" href="{% static 'quotes/dashboard/css/done-list.css' %}">
 <link rel="stylesheet" href="{% static 'quotes/dashboard/css/quote.css' %}">
@@ -30,16 +31,15 @@
 
   <div class="grid">
 
-    <!-- Quote box (manually updated) -->
+    <!-- Quote box: random line from quotes.txt, new on every refresh and every hour -->
     <div class="card quote-card" id="quoteCard">
-      <span class="state-flag" id="quoteFlag">fresh</span>
       <div class="card-head">
         <span class="label heading" data-heading="quote"><span class="tick"></span><span class="heading-text">Quote</span></span>
       </div>
       <div class="quote-body" id="quoteBody">
-        <div class="quote-raw" id="quoteRaw" contenteditable="true" spellcheck="false">Click here and type your quote.</div>
+        <div class="quote-raw" id="quoteRaw" data-url="{% url 'random_file_quote_api' %}">{{ quote|default:"No quotes found in quotes.txt" }}</div>
       </div>
-      <div class="quote-meta" id="quoteMeta">updated just now</div>
+      <div class="quote-meta" id="quoteMeta"></div>
     </div>
 
     <!-- Main 10 hour countdown -->
@@ -77,24 +77,45 @@
 
       <!-- Current task countdown -->
       <div class="card timer-card task-countdown-card" id="taskCard">
-        <span class="state-flag paused" id="taskFlag">paused</span>
+        <span class="state-flag" id="taskFlag" hidden></span>
         <div class="card-head">
           <span class="label heading" data-heading="task"><span class="tick"></span><span class="heading-text">Current Task Countdown</span></span>
         </div>
-        <div class="task-info">
-          <div class="task-title" id="taskTitle" contenteditable="true" spellcheck="false">Reading Docker</div>
-          <div class="task-time" id="taskTime" contenteditable="true" spellcheck="false">09:30 AM → 10:30 AM</div>
+
+        <!-- Step 1: name -->
+        <form class="task-step" id="taskStepName">
+          <label class="task-prompt" for="taskNameInput">Start a new task now</label>
+          <input class="task-input" id="taskNameInput" type="text" maxlength="120" autocomplete="off" placeholder="What will you work on?">
+          <button class="ctrl-btn primary" type="submit">next →</button>
+        </form>
+
+        <!-- Step 2: how long -->
+        <div class="task-step" id="taskStepDuration" hidden>
+          <div class="task-name" id="taskChosenName"></div>
+          <div class="task-prompt">How long will you do it for?</div>
+          <div class="task-options">
+            <button class="ctrl-btn" type="button" data-minutes="30">30 min</button>
+            <button class="ctrl-btn" type="button" data-minutes="60">60 min</button>
+            <button class="ctrl-btn" type="button" id="taskCustomBtn">custom</button>
+          </div>
+          <form class="task-custom" id="taskCustomForm" novalidate hidden>
+            <input class="task-input minutes" id="taskCustomMin" type="number" min="1" max="1440" step="1" placeholder="1–1440 min" aria-label="Custom minutes">
+            <button class="ctrl-btn primary" type="submit">⏵ start</button>
+          </form>
+          <button class="ctrl-btn" type="button" id="taskBackBtn">← change name</button>
         </div>
-        <div class="timer-display">
-          <div class="digits" id="taskDigits" data-target="task" title="Click to set">01:00:00</div>
+
+        <!-- Step 3: running, paused or time up -->
+        <div class="task-step" id="taskStepActive" hidden>
+          <div class="task-name" id="taskTitle"></div>
+          <div class="task-window" id="taskWindow"></div>
+          <div class="digits" id="taskDigits">00:00:00</div>
           <div class="progress-track"><div class="progress-fill" id="taskFill"></div></div>
           <div class="timer-controls">
-            <button class="iconbtn iconbtn-lg" id="taskClockBtn" title="Set end time">🕐</button>
-            <button class="ctrl-btn primary" data-action="toggle" data-timer="task">⏵ start</button>
-            <button class="ctrl-btn" data-action="reset" data-timer="task">↺ reset</button>
+            <button class="ctrl-btn primary" type="button" id="taskPauseBtn">⏸ pause</button>
+            <button class="ctrl-btn" type="button" id="taskEndBtn">✕ end task</button>
           </div>
         </div>
-        <input type="time" id="taskEndTimeInput" style="position:absolute; opacity:0; pointer-events:none; width:1px; height:1px;">
       </div>
 
       <div class="mid-resize-handle" id="midHandle1" title="Drag to resize"></div>
@@ -114,11 +135,11 @@
 
     </div>
 
-    <!-- Column 3: Tasks List, height drag-resizable, with total hours logged at the bottom -->
+    <!-- Column 3: Today's Done Tasks, height drag-resizable, with total hours logged at the bottom -->
     <div class="col3-cell">
       <div class="card done-card" id="doneCard">
         <div class="card-head">
-          <span class="label heading" data-heading="done"><span class="tick"></span><span class="heading-text">Tasks List</span></span>
+          <span class="label heading" data-heading="done" data-old-default="Tasks List"><span class="tick"></span><span class="heading-text">Today's Done Tasks</span></span>
           <div class="head-actions">
             <button class="iconbtn" id="doneEditBtn" title="Edit list">✎</button>
             <button class="iconbtn" id="doneAddBtn" title="Add item">+</button>
@@ -131,7 +152,7 @@
           <time id="totalHours">0h</time>
         </div>
       </div>
-      <div class="done-resize-handle" id="doneResizeHandle" title="Drag to resize Tasks List height"></div>
+      <div class="done-resize-handle" id="doneResizeHandle" title="Drag to resize"></div>
     </div>
 
     <!-- Resize handles -->
@@ -143,13 +164,13 @@
   </div>
 </div>
 
-{# Plain scripts sharing globals: storage.js, clock.js and timers.js must load first, in this order. #}
+{# Plain scripts sharing globals: storage.js, clock.js and timers.js must load first, in this order; done-list.js before task-card.js. #}
 <script src="{% static 'quotes/dashboard/js/storage.js' %}"></script>
 <script src="{% static 'quotes/dashboard/js/clock.js' %}"></script>
 <script src="{% static 'quotes/dashboard/js/timers.js' %}"></script>
 <script src="{% static 'quotes/dashboard/js/headings.js' %}"></script>
-<script src="{% static 'quotes/dashboard/js/task-card.js' %}"></script>
 <script src="{% static 'quotes/dashboard/js/done-list.js' %}"></script>
+<script src="{% static 'quotes/dashboard/js/task-card.js' %}"></script>
 <script src="{% static 'quotes/dashboard/js/todo-list.js' %}"></script>
 <script src="{% static 'quotes/dashboard/js/resize-grid.js' %}"></script>
 <script src="{% static 'quotes/dashboard/js/resize-done-list.js' %}"></script>

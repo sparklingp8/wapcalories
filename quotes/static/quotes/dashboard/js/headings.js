@@ -3,7 +3,9 @@ document.querySelectorAll('.heading-text').forEach(el=>{
   const headingEl = el.closest('.heading');
   const key = 'fd_heading_' + headingEl.dataset.heading;
   const saved = lget(key, null);
-  if(saved !== null) el.textContent = saved;
+  // a saved copy of a heading's old default name is replaced by the new default
+  if(saved !== null && saved === headingEl.dataset.oldDefault) lset(key, el.textContent);
+  else if(saved !== null) el.textContent = saved;
   el.setAttribute('contenteditable', 'true');
   el.setAttribute('spellcheck', 'false');
 

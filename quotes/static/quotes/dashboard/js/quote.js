@@ -1,55 +1,35 @@
-/* ============== Quote box: manually edited, tracks time since last update ============== */
+/* ============== Quote box: random line from quotes.txt ==============
+   The server puts a quote in the page on every load; this swaps in a new one at the start of each hour.
+*/
 (function(){
-  const UPDATE_INTERVAL_MS = 42 * 60 * 1000; // 42 minutes
-  const quoteRawEl = document.getElementById('quoteRaw');
-  const quoteFlagEl = document.getElementById('quoteFlag');
-  const quoteMetaEl = document.getElementById('quoteMeta');
-  const DEFAULT_TEXT = 'Click here and type your quote.';
+  const quoteEl = document.getElementById('quoteRaw');
+  const metaEl = document.getElementById('quoteMeta');
+  const RETRY_MS = 60 * 1000; // if a change fails, keep the old quote and try again in a minute
+  let shownHour = hourKey(new Date());
+  let nextTryAt = 0;
 
-  // restore last saved quote + when it was last edited
-  const savedText = lget('fd_quote_raw', null);
-  if(savedText !== null) quoteRawEl.textContent = savedText;
-  let lastUpdatedAt = parseInt(lget('fd_quote_updated_at', '0'), 10) || Date.now();
-  if(savedText === null) lastUpdatedAt = Date.now();
+  function hourKey(d){ return d.toDateString() + ' ' + d.getHours(); }
 
-  function saveQuote(){
-    const txt = quoteRawEl.textContent.trim() || DEFAULT_TEXT;
-    quoteRawEl.textContent = txt;
-    lset('fd_quote_raw', txt);
-    lastUpdatedAt = Date.now();
-    lset('fd_quote_updated_at', String(lastUpdatedAt));
-    renderStatus();
+  function renderMeta(){
+    const next = (new Date().getHours() + 1) % 24;
+    metaEl.textContent = 'next quote at ' + (next%12 || 12) + ':00 ' + (next>=12 ? 'PM' : 'AM');
   }
 
-  quoteRawEl.addEventListener('keydown', e=>{
-    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); quoteRawEl.blur(); }
-    if(e.key==='Escape'){ e.preventDefault(); quoteRawEl.textContent = lget('fd_quote_raw', DEFAULT_TEXT); quoteRawEl.blur(); }
-  });
-  quoteRawEl.addEventListener('blur', saveQuote);
-
-  function fmtAge(ms){
-    const totalMin = Math.floor(ms/60000);
-    if(totalMin < 1) return 'just now';
-    if(totalMin === 1) return '1 min ago';
-    if(totalMin < 60) return totalMin + ' min ago';
-    const h = Math.floor(totalMin/60), m = totalMin%60;
-    return h + 'h ' + m + 'm ago';
+  async function checkHour(){
+    const hour = hourKey(new Date());
+    if(hour === shownHour || Date.now() < nextTryAt) return;
+    nextTryAt = Date.now() + RETRY_MS;
+    try{
+      const res = await fetch(quoteEl.dataset.url);
+      if(!res.ok) return;
+      const { quote } = await res.json();
+      if(quote) quoteEl.textContent = quote;
+      shownHour = hour;
+      nextTryAt = 0;
+      renderMeta();
+    }catch(e){}
   }
 
-  function renderStatus(){
-    const age = Date.now() - lastUpdatedAt;
-    const minLeft = Math.max(0, Math.ceil((UPDATE_INTERVAL_MS - age)/60000));
-    if(age >= UPDATE_INTERVAL_MS){
-      quoteFlagEl.textContent = 'update due';
-      quoteFlagEl.className = 'state-flag over';
-      quoteMetaEl.textContent = 'updated ' + fmtAge(age) + ' — overdue for a new one';
-    } else {
-      quoteFlagEl.textContent = 'fresh';
-      quoteFlagEl.className = 'state-flag';
-      quoteMetaEl.textContent = 'updated ' + fmtAge(age) + ' · next change due in ' + minLeft + ' min';
-    }
-  }
-
-  renderStatus();
-  setInterval(renderStatus, 30 * 1000); // recheck twice a minute, cheap and keeps the label fresh
+  renderMeta();
+  setInterval(checkHour, 1000);
 })();

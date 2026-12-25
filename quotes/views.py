@@ -1,5 +1,6 @@
 import json
 import random
+from pathlib import Path
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
@@ -10,7 +11,7 @@ from django.http import HttpResponse
 
 
 
-# ✅ GET all quoteshttps://www.pythonanywhere.com/user/mynewnokiap8/files/home/mynewnokiap8/whatsappcalories/quotes
+# ✅ GET all quotes https://www.pythonanywhere.com/user/mynewnokiap8/files/home/mynewnokiap8/whatsappcalories/quotes
 def quotes_api(request):
     if request.method != "GET":
         return JsonResponse({"error": "Method not allowed"}, status=405)
@@ -34,9 +35,31 @@ def random_quote_api(request):
 
 
 
+QUOTES_FILE = Path(__file__).resolve().parent.parent / "quotes.txt"
+
+
+def random_file_quote():
+    """Return a random non-empty line from quotes.txt, or "" if there is none."""
+    try:
+        lines = QUOTES_FILE.read_text(encoding="utf-8-sig").splitlines()
+    except FileNotFoundError:
+        return ""
+    quotes = [line.strip() for line in lines if line.strip()]
+    return random.choice(quotes) if quotes else ""
+
+
+# GET random quote from quotes.txt (used by the dashboard's hourly change)
+def random_file_quote_api(request):
+    if request.method != "GET":
+        return JsonResponse({"error": "Method not allowed"}, status=405)
+    response = JsonResponse({"quote": random_file_quote()})
+    response["Cache-Control"] = "no-store"
+    return response
+
+
 def dashBoard(request):
     if request.method == "GET":
-        return render(request, "quotes/session_dashboard.html")
+        return render(request, "quotes/session_dashboard.html", {"quote": random_file_quote()})
 
 def add_quote_api(request):
     if request.method == "GET":

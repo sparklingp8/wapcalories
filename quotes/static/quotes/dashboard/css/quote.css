@@ -1,6 +1,6 @@
 /* ---------- Quote / raw API feed card ---------- */
 .quote-body{
-  flex:1; display:flex; align-items:center; justify-content:center;
+  flex:1; display:flex; align-items:safe center; justify-content:center;
   overflow-y:auto; min-height:0; padding-right:2px;
 }
 .quote-body::-webkit-scrollbar{width:5px}
@@ -9,12 +9,8 @@
 .quote-raw{
   font-family:var(--mono); font-size:14px; line-height:1.55;
   color:var(--text); white-space:pre-wrap; word-break:break-word;
-  text-align:left; width:100%;
-  cursor:text; outline:none; border-radius:8px; padding:6px 8px; margin:-6px -8px;
-  transition:background .15s;
+  text-align:center; width:100%;
 }
-.quote-raw:hover{background:rgba(255,255,255,.04)}
-.quote-raw:focus{background:rgba(255,255,255,.05); box-shadow:0 0 0 1px var(--line-strong)}
 .quote-meta{
   margin-top:8px; flex:none;
   font-family:var(--mono); font-size:10.5px; color:var(--text-faint); letter-spacing:.04em;

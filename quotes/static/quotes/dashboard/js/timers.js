@@ -7,7 +7,6 @@
 */
 const timers = {
   daily: { setSeconds: 10*3600, remaining: 10*3600, running:false, lastTick:null },
-  task:  { setSeconds: 1*3600,  remaining: 1*3600,  running:false, lastTick:null },
 };
 
 function loadTimer(name){
@@ -24,7 +23,7 @@ function saveTimer(name){
   lset('fd_'+name+'_remaining', String(t.remaining));
   lset('fd_'+name+'_running', t.running ? '1':'0');
 }
-loadTimer('daily'); loadTimer('task');
+loadTimer('daily');
 
 function fmt(totalSeconds){
   totalSeconds = Math.max(0, Math.round(totalSeconds));
@@ -68,7 +67,7 @@ function renderTimer(name){
 
 function tickAll(){
   const now = Date.now();
-  ['daily','task'].forEach(name=>{
+  ['daily'].forEach(name=>{
     const t = timers[name];
     if(t.running){
       if(t.lastTick==null) t.lastTick = now;
@@ -85,10 +84,10 @@ function tickAll(){
   });
 }
 setInterval(tickAll, 250);
-renderTimer('daily'); renderTimer('task');
+renderTimer('daily');
 
 /* ---- controls: start/pause, reset ---- */
-document.querySelectorAll('.ctrl-btn').forEach(btn=>{
+document.querySelectorAll('.ctrl-btn[data-timer]').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     const name = btn.dataset.timer;
     const action = btn.dataset.action;
@@ -156,4 +155,3 @@ function makeDigitsEditable(name){
   });
 }
 makeDigitsEditable('daily');
-makeDigitsEditable('task');
