@@ -1,0 +1,93 @@
+/* ---------- Top status strip ---------- */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 4px;
+}
+.brand{
+  display:flex; align-items:baseline; gap:10px;
+}
+.brand .dot{
+  width:8px;height:8px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px var(--green);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.brand .name{
+  font-family:var(--mono); font-weight:700; font-size:14px; letter-spacing:.12em;
+  color:var(--text); text-transform:uppercase;
+}
+.brand .sub{
+  font-family:var(--mono); font-size:11px; color:var(--text-faint); letter-spacing:.06em;
+}
+.dateline{
+  font-family:var(--mono); font-size:12px; color:var(--text-dim); letter-spacing:.04em;
+}
+
+/* ---------- Main grid ---------- */
+.grid{
+  display:grid;
+  grid-template-columns: var(--col1, 0.9fr) var(--col2, 1fr) var(--col3, 1fr);
+  grid-template-rows: var(--row1, 0.7fr) var(--row2, 1fr) var(--row3, 0.85fr);
+  gap:clamp(8px,1.4vh,14px);
+  min-height:0;
+  position:relative;
+}
+
+/* ---------- Resize handles ---------- */
+.resize-handle{
+  position:absolute;
+  z-index:20;
+  background:transparent;
+  display:flex; align-items:center; justify-content:center;
+}
+.resize-handle::after{
+  content:'';
+  background:var(--line-strong);
+  border-radius:3px;
+  transition:background .15s, opacity .15s;
+  opacity:0;
+}
+.resize-handle:hover::after, .resize-handle.dragging::after{
+  background:var(--cyan); opacity:1;
+}
+.resize-handle.col{
+  top:0; bottom:0; width:14px; cursor:col-resize;
+}
+.resize-handle.col::after{ width:3px; height:40%; }
+.resize-handle.row{
+  left:0; right:0; height:14px; cursor:row-resize;
+}
+.resize-handle.row::after{ height:3px; width:40%; }
+body.resizing-col, body.resizing-col *{ cursor:col-resize !important; }
+body.resizing-row, body.resizing-row *{ cursor:row-resize !important; }
+body.resizing-col .card, body.resizing-row .card{ user-select:none; }
+
+/* ---------- Middle column stack (Task Countdown / To-Do — drag-resizable) ---------- */
+.col2-stack{
+  grid-column:2; grid-row:1/4;
+  display:flex; flex-direction:column;
+  gap:10px;
+  min-height:0;
+  position:relative;
+}
+.col2-stack .task-countdown-card{ flex-grow:var(--mid1, 2); flex-shrink:1; flex-basis:0; min-height:0; }
+.col2-stack .todo-card{ flex-grow:var(--mid3, 1); flex-shrink:1; flex-basis:0; min-height:0; }
+
+/* internal drag handle between the two middle-column cards */
+.mid-resize-handle{
+  position:absolute; left:0; right:0; height:14px;
+  cursor:row-resize; z-index:21;
+  display:flex; align-items:center; justify-content:center;
+  background:transparent;
+}
+.mid-resize-handle::after{
+  content:'';
+  background:var(--line-strong);
+  border-radius:3px;
+  width:40%; height:3px;
+  transition:background .15s, opacity .15s;
+  opacity:0;
+}
+.mid-resize-handle:hover::after, .mid-resize-handle.dragging::after{
+  background:var(--cyan); opacity:1;
+}

@@ -1,0 +1,68 @@
+/* ---------- Done list card (Tasks List) — right column ---------- */
+.col3-cell{
+  grid-column:3; grid-row:1/4;
+  position:relative;
+  min-height:0;
+  display:block;
+}
+.done-card{
+  --accent:var(--cyan);
+  position:absolute; top:0; left:0; right:0;
+  height:var(--done-h, 70%);
+  max-height:100%;
+}
+.done-resize-handle{
+  position:absolute; left:0; right:0; height:14px;
+  cursor:row-resize; z-index:21;
+  display:flex; align-items:center; justify-content:center;
+  background:transparent;
+}
+.done-resize-handle::after{
+  content:'';
+  background:var(--line-strong);
+  border-radius:3px;
+  width:40%; height:3px;
+  transition:background .15s, opacity .15s;
+  opacity:0;
+}
+.done-resize-handle:hover::after, .done-resize-handle.dragging::after{
+  background:var(--cyan); opacity:1;
+}
+
+/* ---------- Done list card ---------- */
+
+.done-list{
+  flex:1; list-style:none; margin:0; padding:0;
+  overflow-y:auto; display:flex; flex-direction:column; gap:7px;
+}
+.done-list::-webkit-scrollbar{width:5px}
+.done-list::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:3px}
+.done-item{
+  font-family:var(--mono); font-size:13.5px; color:var(--text-dim);
+  display:flex; align-items:center; gap:9px;
+  padding:5px 2px;
+  border-bottom:1px dashed var(--line);
+}
+.done-item .ck{
+  width:15px;height:15px; border-radius:3px; flex:none;
+  border:1.5px solid var(--green); display:flex; align-items:center; justify-content:center;
+  color:var(--green); font-size:10px; font-weight:700;
+}
+.done-item .txt{flex:1; color:var(--text)}
+.done-item .hrs-badge{
+  font-family:var(--mono); font-size:11px; color:var(--cyan); flex:none;
+  border:1px solid color-mix(in srgb, var(--cyan) 40%, transparent);
+  background:var(--cyan-dim); border-radius:5px; padding:2px 6px;
+  min-width:2.6em; text-align:center;
+}
+.done-empty{font-family:var(--mono); font-size:12px; color:var(--text-faint); padding:6px 2px}
+
+/* ---------- Total hours footer line (bottom of Tasks List card) ---------- */
+.done-total{
+  flex:none; margin-top:8px; padding-top:8px;
+  border-top:1px dashed var(--line);
+  display:flex; align-items:baseline; justify-content:space-between;
+  font-family:var(--mono);
+}
+.done-total .tl{ font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim); }
+.done-total time{ font-size:15px; font-weight:700; color:var(--cyan); text-shadow:0 0 12px rgba(92,200,255,.3); }

@@ -1,0 +1,13 @@
+@media (max-width: 880px){
+  .grid{grid-template-columns:1fr; grid-template-rows:none; overflow-y:auto;}
+  .clock-card,.timer-card,.done-card,.quote-card,.todo-card{grid-column:1; grid-row:auto;}
+  .col2-stack{grid-column:1; grid-row:auto; display:contents; position:static;}
+  .col2-stack .task-countdown-card,.col2-stack .todo-card{flex:none;}
+  .mid-resize-handle{display:none;}
+  .col3-cell{grid-column:1; grid-row:auto; display:block; position:static; min-height:auto;}
+  .done-card{position:static; height:auto; max-height:none;}
+  .done-resize-handle{display:none;}
+  .app{overflow-y:auto; height:auto; min-height:100vh;}
+  html,body{overflow-y:auto;height:auto}
+  .resize-handle{display:none;}
+}
