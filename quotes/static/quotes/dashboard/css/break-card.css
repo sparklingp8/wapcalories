@@ -1,0 +1,40 @@
+/* "On break" popup: floats over the page (which stays usable) when the task is paused or its time is up */
+.break-card{
+  --accent:#FF8FA8;
+  position:fixed; inset:0; margin:auto; height:fit-content; z-index:40;
+  width:min(680px, calc(100vw - 32px)); max-height:calc(100vh - 32px); overflow:auto;
+  padding:clamp(24px,6vh,52px) clamp(18px,4vw,48px);
+  border:2px solid var(--accent); border-radius:18px;
+  background:linear-gradient(180deg, var(--panel), var(--panel-2)); color:var(--text);
+  box-shadow:0 0 50px rgba(255,143,168,.3), 0 24px 70px rgba(0,0,0,.7);
+  text-align:center; outline:none;
+}
+.break-card[open]{ animation:break-in .35s cubic-bezier(.2,1.4,.4,1), break-glow 1.1s ease-out .3s 4; }
+@keyframes break-in{ from{ opacity:0; transform:scale(.88); } }
+/* highlight on arrival: a ring spreads out from the card four times, then it settles */
+@keyframes break-glow{
+  0%{ box-shadow:0 0 0 0 rgba(255,143,168,.75), 0 0 90px rgba(255,143,168,.65), 0 24px 70px rgba(0,0,0,.7); }
+  100%{ box-shadow:0 0 0 34px rgba(255,143,168,0), 0 0 50px rgba(255,143,168,.3), 0 24px 70px rgba(0,0,0,.7); }
+}
+@media (prefers-reduced-motion: reduce){ .break-card[open]{ animation:none; } }
+.break-title{
+  margin:0; font-family:var(--mono); font-weight:800; line-height:1.1;
+  font-size:clamp(32px,6vw,60px); letter-spacing:.06em; text-transform:uppercase; color:var(--accent);
+  text-shadow:0 0 28px rgba(255,143,168,.4);
+}
+.break-why{ margin-top:12px; font-size:15px; color:var(--text-dim); overflow-wrap:anywhere; }
+.break-since{
+  margin-top:clamp(18px,4vh,34px);
+  font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-dim);
+}
+.break-time{
+  margin-top:8px; font-family:var(--mono); font-weight:700; white-space:nowrap;
+  font-size:clamp(30px,7vw,68px); line-height:1.15; font-variant-numeric:tabular-nums;
+}
+.break-time small{ font-size:.42em; font-weight:500; color:var(--text-dim); margin:0 .5em 0 .1em; }
+.break-time small:last-child{ margin-right:0; }
+.break-actions{
+  margin-top:clamp(20px,4vh,36px);
+  display:flex; flex-wrap:wrap; gap:10px; justify-content:center;
+}
+.break-actions .ctrl-btn{ font-size:13px; padding:12px 20px; }

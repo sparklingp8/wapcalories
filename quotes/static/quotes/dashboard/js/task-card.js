@@ -22,7 +22,22 @@
   function update(changes){
     Object.assign(task, changes);
     lset(KEYS.task, JSON.stringify(task));
+    syncMainCountdown();
     render();
+    syncBreakPopup();
+  }
+  // the main 10 hour countdown runs only while a task is running
+  function syncMainCountdown(){ followTask('daily', task.step==='running' ? task.endAt : null); }
+
+  // paused or time up = on a break
+  function syncBreakPopup(){
+    const paused = task.step==='paused';
+    syncBreak(paused || task.step==='done'
+      ? { since: paused ? task.pausedAt : task.endAt, paused, name:task.name, resume:resumeTask }
+      : null);
+  }
+  function resumeTask(){
+    if(task.step==='paused') update({ step:'running', endAt:Date.now() + task.remainingSec*1000 });
   }
 
   function clock12(ms){
@@ -120,14 +135,11 @@
 
   /* ---- step 3: pause / resume / end ---- */
   $('taskPauseBtn').addEventListener('click', ()=>{
-    const now = Date.now();
     if(task.step==='running'){
       const left = secondsLeft();
       if(left<=0){ finishTask({ step:'done' }); return; }
-      update({ step:'paused', pausedAt:now, remainingSec:left });
-    } else if(task.step==='paused'){
-      update({ step:'running', endAt:now + task.remainingSec*1000 });
-    }
+      update({ step:'paused', pausedAt:Date.now(), remainingSec:left });
+    } else resumeTask();
   });
   $('taskEndBtn').addEventListener('click', ()=>{
     if(task.step==='done') update(emptyTask());
@@ -137,7 +149,9 @@
   });
 
   $('taskNameInput').value = task.name;
+  syncMainCountdown();
   render();
+  syncBreakPopup();
   setInterval(()=>{
     if(task.step!=='running') return;
     if(secondsLeft()<=0) finishTask({ step:'done' });

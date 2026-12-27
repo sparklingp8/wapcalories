@@ -1,33 +1,16 @@
-/* ---------- Top status strip ---------- */
-.topbar{
-  display:flex; align-items:center; justify-content:space-between;
-  padding:0 4px;
-}
-.brand{
-  display:flex; align-items:baseline; gap:10px;
-}
-.brand .dot{
-  width:8px;height:8px;border-radius:50%;background:var(--green);
-  box-shadow:0 0 8px var(--green);
-  animation:pulse 2s ease-in-out infinite;
-}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-.brand .name{
-  font-family:var(--mono); font-weight:700; font-size:14px; letter-spacing:.12em;
-  color:var(--text); text-transform:uppercase;
-}
-.brand .sub{
-  font-family:var(--mono); font-size:11px; color:var(--text-faint); letter-spacing:.06em;
-}
-.dateline{
-  font-family:var(--mono); font-size:12px; color:var(--text-dim); letter-spacing:.04em;
+/* ---------- Board name: sits in the quote card's title row ---------- */
+.board-name{
+  flex:none; margin-left:10px;
+  font-family:var(--mono); font-weight:800; font-size:12px; letter-spacing:.2em; text-transform:uppercase;
+  background:linear-gradient(90deg, var(--amber), var(--violet)); -webkit-background-clip:text; background-clip:text;
+  color:transparent; opacity:.8;
 }
 
 /* ---------- Main grid ---------- */
 .grid{
   display:grid;
   grid-template-columns: var(--col1, 0.9fr) var(--col2, 1fr) var(--col3, 1fr);
-  grid-template-rows: var(--row1, 0.7fr) var(--row2, 1fr) var(--row3, 0.85fr);
+  grid-template-rows: var(--row1, 0.75fr) var(--row2, 1.15fr) var(--row3, 0.65fr);
   gap:clamp(8px,1.4vh,14px);
   min-height:0;
   position:relative;

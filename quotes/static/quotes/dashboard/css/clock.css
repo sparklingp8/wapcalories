@@ -1,14 +1,14 @@
 .clock-card{grid-column:1; grid-row:3; --accent:var(--cyan); justify-content:center;}
 .clock-wrap{
-  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
-  overflow-y:auto; min-height:0; padding-right:2px;
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  overflow-y:auto; min-height:0; padding:2px;
 }
 .clock-wrap::-webkit-scrollbar{width:5px}
 .clock-wrap::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:3px}
 .clock-wrap::-webkit-scrollbar-track{background:transparent}
 .clock-time{
   font-family:var(--mono); font-weight:800;
-  font-size:clamp(28px,4.4vw,64px);
+  font-size:clamp(26px,min(4.4vw,6.8vh),64px);
   white-space:nowrap;
   color:var(--text);
   letter-spacing:.01em;
@@ -20,13 +20,23 @@
 .clock-date{
   font-family:var(--mono); font-size:14px; color:var(--text-dim); letter-spacing:.06em;
 }
-.clock-meta{
-  margin-top:14px; width:100%;
-  display:grid; grid-template-columns:1fr; gap:8px;
+/* day progress on one line: "40% day done ━━●─── 14h 20m left"; clock.js sets --day */
+.day-row{
+  width:100%; flex:none; margin-top:4px;
+  display:flex; align-items:center; gap:12px;
+  font-family:var(--mono); font-size:11px; color:var(--text-dim); white-space:nowrap;
 }
-.meta-pill{
-  border:1px solid var(--line); border-radius:8px; padding:8px 10px;
-  display:flex; flex-direction:column; gap:2px;
+.day-row b{ font-size:13px; font-weight:700; color:var(--text); }
+.day-track{
+  flex:1; min-width:40px; height:4px; border-radius:2px;
+  position:relative; background:rgba(255,255,255,.1);
 }
-.meta-pill .k{font-family:var(--mono);font-size:10px;color:var(--text-faint);letter-spacing:.1em;text-transform:uppercase}
-.meta-pill .v{font-family:var(--mono);font-size:14px;color:var(--text)}
+.day-fill{
+  height:100%; width:var(--day,0%); border-radius:2px;
+  background:linear-gradient(90deg, rgba(92,200,255,.15), var(--cyan));
+}
+.day-dot{
+  position:absolute; top:50%; left:var(--day,0%);
+  width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%;
+  background:var(--text); box-shadow:0 0 0 3px rgba(92,200,255,.35), 0 0 10px var(--cyan);
+}

@@ -3,25 +3,27 @@
    - setSeconds: the duration it was configured to (what "reset" returns to)
    - remaining: current remaining seconds
    - running: bool
-   - lastTick: timestamp for drift-free countdown
+   - lastTick: timestamp for drift-free countdown; saved, so time with the page closed still counts
+   - stopAt: when the running task ends, null when no task is running. Time after it never counts.
+   The daily timer has no start button: task-card.js runs and pauses it through followTask().
 */
 const timers = {
-  daily: { setSeconds: 10*3600, remaining: 10*3600, running:false, lastTick:null },
+  daily: { setSeconds: 10*3600, remaining: 10*3600, running:false, lastTick:null, stopAt:null },
 };
 
 function loadTimer(name){
   const s = lget('fd_'+name+'_set', null);
   const r = lget('fd_'+name+'_remaining', null);
-  const run = lget('fd_'+name+'_running', null);
+  const tick = parseInt(lget('fd_'+name+'_tick', ''),10);
   if(s!==null) timers[name].setSeconds = parseInt(s,10);
   if(r!==null) timers[name].remaining = parseInt(r,10);
-  if(run!==null) timers[name].running = run==='1';
+  if(tick) timers[name].lastTick = tick;
 }
 function saveTimer(name){
   const t = timers[name];
   lset('fd_'+name+'_set', String(t.setSeconds));
   lset('fd_'+name+'_remaining', String(t.remaining));
-  lset('fd_'+name+'_running', t.running ? '1':'0');
+  lset('fd_'+name+'_tick', t.lastTick==null ? '' : String(t.lastTick));
 }
 loadTimer('daily');
 
@@ -38,7 +40,6 @@ function renderTimer(name){
   const digitsEl = document.getElementById(name+'Digits');
   const fillEl = document.getElementById(name+'Fill');
   const flagEl = document.getElementById(name+'Flag');
-  const toggleBtn = document.querySelector(`.ctrl-btn[data-action="toggle"][data-timer="${name}"]`);
 
   if(!digitsEl.classList.contains('editing')){
     digitsEl.textContent = fmt(t.remaining);
@@ -62,47 +63,59 @@ function renderTimer(name){
     flagEl.className = 'state-flag paused';
     fillEl.style.background = '';
   }
-  if(toggleBtn) toggleBtn.innerHTML = t.running ? '⏸ pause' : '⏵ start';
+}
+
+/* take off the time since lastTick, up to the end of the task */
+function countDown(t, roundSeconds){
+  const whole = Math.max(0, roundSeconds((Math.min(Date.now(), t.stopAt) - t.lastTick)/1000));
+  t.remaining = Math.max(0, t.remaining - whole);
+  t.lastTick += whole*1000;
+  if(t.remaining<=0){ t.running = false; t.lastTick = null; }
+  return whole>0;
+}
+
+/* stopAt = end time of the running task, or null when it is paused, finished or there is none */
+function followTask(name, stopAt){
+  const t = timers[name];
+  if(stopAt!==null){
+    t.stopAt = stopAt;
+    t.running = t.remaining>0;
+    if(t.lastTick==null) t.lastTick = Date.now();
+  } else {
+    if(t.running) countDown(t, Math.round);
+    t.stopAt = null;
+    t.running = false;
+    t.lastTick = null;
+  }
+  saveTimer(name);
+  renderTimer(name);
+}
+
+/* after a reset or a new duration: carry on only if a task is running */
+function restartTimer(name){
+  const t = timers[name];
+  t.running = t.stopAt!==null && t.remaining>0;
+  t.lastTick = t.running ? Date.now() : null;
+  saveTimer(name);
+  renderTimer(name);
 }
 
 function tickAll(){
-  const now = Date.now();
   ['daily'].forEach(name=>{
     const t = timers[name];
-    if(t.running){
-      if(t.lastTick==null) t.lastTick = now;
-      const deltaSec = (now - t.lastTick)/1000;
-      if(deltaSec >= 1){
-        const whole = Math.floor(deltaSec);
-        t.remaining = Math.max(0, t.remaining - whole);
-        t.lastTick += whole*1000;
-        if(t.remaining<=0){ t.running=false; }
-        saveTimer(name);
-      }
-    }
+    if(t.running && countDown(t, Math.floor)) saveTimer(name);
     renderTimer(name);
   });
 }
 setInterval(tickAll, 250);
 renderTimer('daily');
 
-/* ---- controls: start/pause, reset ---- */
+/* ---- controls: reset ---- */
 document.querySelectorAll('.ctrl-btn[data-timer]').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     const name = btn.dataset.timer;
-    const action = btn.dataset.action;
-    const t = timers[name];
-    if(action==='toggle'){
-      if(t.remaining<=0){ return; } // nothing to start
-      t.running = !t.running;
-      t.lastTick = Date.now();
-    } else if(action==='reset'){
-      t.running = false;
-      t.remaining = t.setSeconds;     // "goes back" to the set duration
-      t.lastTick = null;
-    }
-    saveTimer(name);
-    renderTimer(name);
+    timers[name].remaining = timers[name].setSeconds; // "goes back" to the set duration
+    restartTimer(name);
   });
 });
 
@@ -125,11 +138,8 @@ function makeDigitsEditable(name){
       const t = timers[name];
       t.setSeconds = total;   // new duration becomes the "reset" target
       t.remaining = total;
-      t.running = false;
-      t.lastTick = null;
-      saveTimer(name);
       el.classList.remove('editing');
-      renderTimer(name);
+      restartTimer(name);
     }
     function cancel(){
       el.classList.remove('editing');

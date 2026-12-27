@@ -57,9 +57,23 @@ def random_file_quote_api(request):
     return response
 
 
+DASHBOARD_STATIC = Path(__file__).resolve().parent / "static" / "quotes" / "dashboard"
+
+
+def dashboard_version():
+    """Newest change time of the dashboard's scripts and styles.
+
+    Added to their links so browsers never mix a new page with old cached files.
+    """
+    return max((int(f.stat().st_mtime) for f in DASHBOARD_STATIC.rglob("*.*")), default=0)
+
+
 def dashBoard(request):
     if request.method == "GET":
-        return render(request, "quotes/session_dashboard.html", {"quote": random_file_quote()})
+        return render(request, "quotes/session_dashboard.html", {
+            "quote": random_file_quote(),
+            "version": dashboard_version(),
+        })
 
 def add_quote_api(request):
     if request.method == "GET":

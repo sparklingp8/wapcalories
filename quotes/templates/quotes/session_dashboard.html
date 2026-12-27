@@ -3,31 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Focus</title>
+<title>Lock In</title>
 <link rel="icon" href="/static/hour_glass.png" type="image/x-icon">
 {# Styles and scripts live in quotes/static/quotes/dashboard/. responsive.css must stay last. #}
-<link rel="stylesheet" href="{% static 'quotes/dashboard/css/base.css' %}">
-<link rel="stylesheet" href="{% static 'quotes/dashboard/css/layout.css' %}">
-<link rel="stylesheet" href="{% static 'quotes/dashboard/css/cards.css' %}">
-<link rel="stylesheet" href="{% static 'quotes/dashboard/css/clock.css' %}">
-<link rel="stylesheet" href="{% static 'quotes/dashboard/css/timers.css' %}">
-<link rel="stylesheet" href="{% static 'quotes/dashboard/css/task-card.css' %}">
-<link rel="stylesheet" href="{% static 'quotes/dashboard/css/todo-list.css' %}">
-<link rel="stylesheet" href="{% static 'quotes/dashboard/css/done-list.css' %}">
-<link rel="stylesheet" href="{% static 'quotes/dashboard/css/quote.css' %}">
-<link rel="stylesheet" href="{% static 'quotes/dashboard/css/responsive.css' %}">
+<link rel="stylesheet" href="{% static 'quotes/dashboard/css/base.css' %}?v={{ version }}">
+<link rel="stylesheet" href="{% static 'quotes/dashboard/css/layout.css' %}?v={{ version }}">
+<link rel="stylesheet" href="{% static 'quotes/dashboard/css/cards.css' %}?v={{ version }}">
+<link rel="stylesheet" href="{% static 'quotes/dashboard/css/clock.css' %}?v={{ version }}">
+<link rel="stylesheet" href="{% static 'quotes/dashboard/css/timers.css' %}?v={{ version }}">
+<link rel="stylesheet" href="{% static 'quotes/dashboard/css/task-card.css' %}?v={{ version }}">
+<link rel="stylesheet" href="{% static 'quotes/dashboard/css/todo-list.css' %}?v={{ version }}">
+<link rel="stylesheet" href="{% static 'quotes/dashboard/css/done-list.css' %}?v={{ version }}">
+<link rel="stylesheet" href="{% static 'quotes/dashboard/css/quote.css' %}?v={{ version }}">
+<link rel="stylesheet" href="{% static 'quotes/dashboard/css/break-card.css' %}?v={{ version }}">
+<link rel="stylesheet" href="{% static 'quotes/dashboard/css/responsive.css' %}?v={{ version }}">
 </head>
 <body>
 <div class="app">
-
-  <div class="topbar">
-    <div class="brand">
-      <span class="dot"></span>
-      <span class="name">Focus</span>
-      <span class="sub">// session control</span>
-    </div>
-    <div class="dateline" id="topDate">—</div>
-  </div>
 
   <div class="grid">
 
@@ -35,6 +27,7 @@
     <div class="card quote-card" id="quoteCard">
       <div class="card-head">
         <span class="label heading" data-heading="quote"><span class="tick"></span><span class="heading-text">Quote</span></span>
+        <span class="board-name">Lock In</span>
       </div>
       <div class="quote-body" id="quoteBody">
         <div class="quote-raw" id="quoteRaw" data-url="{% url 'random_file_quote_api' %}">{{ quote|default:"No quotes found in quotes.txt" }}</div>
@@ -42,7 +35,7 @@
       <div class="quote-meta" id="quoteMeta"></div>
     </div>
 
-    <!-- Main 10 hour countdown -->
+    <!-- Main 10 hour countdown: runs only while the current task is running -->
     <div class="card timer-card daily-card" id="dailyCard">
       <span class="state-flag" id="dailyFlag">running</span>
       <div class="card-head">
@@ -52,7 +45,6 @@
         <div class="digits" id="dailyDigits" data-target="daily" title="Click to set">10:00:00</div>
         <div class="progress-track"><div class="progress-fill" id="dailyFill"></div></div>
         <div class="timer-controls">
-          <button class="ctrl-btn primary" data-action="toggle" data-timer="daily">⏵ start</button>
           <button class="ctrl-btn" data-action="reset" data-timer="daily">↺ reset</button>
         </div>
       </div>
@@ -66,8 +58,10 @@
       <div class="clock-wrap">
         <div class="clock-time" id="clockTime">--:--:--</div>
         <div class="clock-date" id="clockDate">—</div>
-        <div class="clock-meta">
-          <div class="meta-pill"><span class="k">Day progress</span><span class="v" id="dayProgress">0%</span></div>
+        <div class="day-row">
+          <span><b id="dayProgress">0%</b> day done</span>
+          <div class="day-track" id="dayTrack"><div class="day-fill"></div><div class="day-dot"></div></div>
+          <span><b id="dayLeft">24h 00m</b> left</span>
         </div>
       </div>
     </div>
@@ -164,17 +158,29 @@
   </div>
 </div>
 
-{# Plain scripts sharing globals: storage.js, clock.js and timers.js must load first, in this order; done-list.js before task-card.js. #}
-<script src="{% static 'quotes/dashboard/js/storage.js' %}"></script>
-<script src="{% static 'quotes/dashboard/js/clock.js' %}"></script>
-<script src="{% static 'quotes/dashboard/js/timers.js' %}"></script>
-<script src="{% static 'quotes/dashboard/js/headings.js' %}"></script>
-<script src="{% static 'quotes/dashboard/js/done-list.js' %}"></script>
-<script src="{% static 'quotes/dashboard/js/task-card.js' %}"></script>
-<script src="{% static 'quotes/dashboard/js/todo-list.js' %}"></script>
-<script src="{% static 'quotes/dashboard/js/resize-grid.js' %}"></script>
-<script src="{% static 'quotes/dashboard/js/resize-done-list.js' %}"></script>
-<script src="{% static 'quotes/dashboard/js/resize-middle.js' %}"></script>
-<script src="{% static 'quotes/dashboard/js/quote.js' %}"></script>
+<!-- "On break" popup: opens when the task is paused or its time is up -->
+<dialog class="break-card" id="breakCard" aria-labelledby="breakTitle">
+  <h2 class="break-title" id="breakTitle">On break</h2>
+  <div class="break-why" id="breakWhy"></div>
+  <div class="break-since">You have been on break for</div>
+  <div class="break-time" id="breakTime"></div>
+  <div class="break-actions">
+    <button class="ctrl-btn primary" type="button" id="breakBackBtn"></button>
+  </div>
+</dialog>
+
+{# Plain scripts sharing globals: storage.js, clock.js and timers.js must load first, in this order; done-list.js and break-card.js before task-card.js. #}
+<script src="{% static 'quotes/dashboard/js/storage.js' %}?v={{ version }}"></script>
+<script src="{% static 'quotes/dashboard/js/clock.js' %}?v={{ version }}"></script>
+<script src="{% static 'quotes/dashboard/js/timers.js' %}?v={{ version }}"></script>
+<script src="{% static 'quotes/dashboard/js/headings.js' %}?v={{ version }}"></script>
+<script src="{% static 'quotes/dashboard/js/done-list.js' %}?v={{ version }}"></script>
+<script src="{% static 'quotes/dashboard/js/break-card.js' %}?v={{ version }}"></script>
+<script src="{% static 'quotes/dashboard/js/task-card.js' %}?v={{ version }}"></script>
+<script src="{% static 'quotes/dashboard/js/todo-list.js' %}?v={{ version }}"></script>
+<script src="{% static 'quotes/dashboard/js/resize-grid.js' %}?v={{ version }}"></script>
+<script src="{% static 'quotes/dashboard/js/resize-done-list.js' %}?v={{ version }}"></script>
+<script src="{% static 'quotes/dashboard/js/resize-middle.js' %}?v={{ version }}"></script>
+<script src="{% static 'quotes/dashboard/js/quote.js' %}?v={{ version }}"></script>
 </body>
 </html>

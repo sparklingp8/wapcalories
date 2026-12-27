@@ -8,9 +8,9 @@
     gridEl.style.setProperty('--col1', '0.9fr');
     gridEl.style.setProperty('--col2', '1fr');
     gridEl.style.setProperty('--col3', '1fr');
-    gridEl.style.setProperty('--row1', '0.7fr');
-    gridEl.style.setProperty('--row2', '1fr');
-    gridEl.style.setProperty('--row3', '0.85fr');
+    gridEl.style.setProperty('--row1', '0.75fr');
+    gridEl.style.setProperty('--row2', '1.15fr');
+    gridEl.style.setProperty('--row3', '0.65fr');
 
     const saved = lget('fd_grid_vars', null);
     if(saved){
@@ -39,9 +39,9 @@
       col1: parseFr('--col1', 0.9),
       col2: parseFr('--col2', 1),
       col3: parseFr('--col3', 1),
-      row1: parseFr('--row1', 0.7),
-      row2: parseFr('--row2', 1),
-      row3: parseFr('--row3', 0.85),
+      row1: parseFr('--row1', 0.75),
+      row2: parseFr('--row2', 1.15),
+      row3: parseFr('--row3', 0.65),
     };
   }
 
